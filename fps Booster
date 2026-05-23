@@ -1,0 +1,80 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+-- 1. Create the loading screen GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FPSBoosterLoadingScreen"
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
+screenGui.Parent = PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(1, 0, 1, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.Parent = screenGui
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, 0, 1, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "made by Justin"
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.TextScaled = true
+textLabel.Font = Enum.Font.GothamBold
+textLabel.Parent = frame
+
+-- Display the "made by Justin" screen for 3 seconds
+task.wait(3)
+textLabel.Text = "Loading FPS Optimization..."
+task.wait(1)
+
+-- 2. Execute Graphic Optimizations
+-- Simplify Terrain and Water
+if Workspace:FindFirstChildOfClass("Terrain") then
+    local terrain = Workspace.Terrain
+    terrain.WaterWaveSize = 0
+    terrain.WaterWaveSpeed = 0
+    terrain.WaterReflectance = 0
+    terrain.WaterTransparency = 0
+end
+
+-- Disable Shadows and remove Lighting Effects
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 9e9
+Lighting.Brightness = 1
+
+for _, effect in pairs(Lighting:GetChildren()) do
+    if effect:IsA("PostEffect") or effect:IsA("BlurEffect") or effect:IsA("SunRaysEffect") or effect:IsA("ColorCorrectionEffect") or effect:IsA("BloomEffect") or effect:IsA("DepthOfFieldEffect") then
+        effect.Enabled = false
+    end
+end
+
+-- Strip textures and convert all parts to SmoothPlastic
+for _, obj in pairs(Workspace:GetDescendants()) do
+    if obj:IsA("BasePart") then
+        obj.Material = Enum.Material.SmoothPlastic
+        obj.CastShadow = false
+        obj.Reflectance = 0
+    elseif obj:IsA("Decal") or obj:IsA("Texture") then
+        obj.Transparency = 1
+    elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Fire") or obj:IsA("Smoke") or obj:IsA("Sparkles") then
+        obj.Enabled = false
+    end
+end
+
+-- 3. Wrap up and fade out the loading screen
+textLabel.Text = "FPS Optimized!"
+task.wait(1)
+
+-- Smooth fade out
+for i = 0, 1, 0.1 do
+    frame.BackgroundTransparency = i
+    textLabel.TextTransparency = i
+    task.wait(0.05)
+end
+
+-- Clean up the GUI completely
+screenGui:Destroy()
